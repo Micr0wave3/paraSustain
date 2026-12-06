@@ -74,18 +74,15 @@ Order at least 5 boards (the minimum quantity) and assemble 2. A spare assembled
 
 ## 2. Build and flash the firmware
 
-The firmware has never been compiled: this design was done on a PC with no ARM toolchain. Two parts were tested in
-Python models, which run on the PC:
+The firmware compiles with no warnings (Pico SDK 2.3.1, arm-none-eabi-gcc 16.1, December 2026), but it has not
+yet run on a real board. Two parts were also tested in Python models, which run on the PC:
 - the DSP (`firmware/test/test_dsp_model.py`)
 - the I2S PIO programs, through a cycle-level PIO simulator (`firmware/test/test_i2s_pio.py`)
-
-If the first compile reports errors, they will be small C or SDK-signature slips. Fix them, or send me the
-compiler output.
 
 **Option A, the Raspberry Pi Pico VS Code extension (easiest on Windows):**
 1. Install VS Code, then the "Raspberry Pi Pico" extension. On first use it downloads the Pico SDK, the ARM GCC
    toolchain, CMake, Ninja, picotool and pioasm, about 1 GB. Whether and when to download is up to you.
-2. Pico panel → **Import Project** → pick the `firmware` folder. Choose SDK **2.1.1** (or newer 2.x) and board
+2. Pico panel → **Import Project** → pick the `firmware` folder. Choose SDK **2.3.1** (the version it was built with) or newer 2.x, and board
    **pico**. This board has the Pico's flash and crystal.
 3. Run **Compile Project**. The result is `firmware/build/parasustain.uf2`.
 
@@ -99,12 +96,23 @@ cmake -S firmware -B firmware/build -G Ninja -DPICO_SDK_PATH=C:/path/to/pico-sdk
 cmake --build firmware/build
 ```
 
-`-DPICO_SDK_FETCH_FROM_GIT=ON` instead of `PICO_SDK_PATH` downloads SDK 2.1.1 into the build folder.
+`-DPICO_SDK_FETCH_FROM_GIT=ON` instead of `PICO_SDK_PATH` downloads SDK 2.3.1 into the build folder.
 
 Option B also needs the two helper programs the SDK runs on the PC itself: `pioasm` and `picotool`. Either put
 prebuilt ones on the PATH (Raspberry Pi's `pico-sdk-tools` releases have Windows builds), or install a native C++
 compiler for the PC, such as Visual Studio Build Tools, and the SDK builds them. To build `picotool` it first
 downloads its source from GitHub. Option A sets all of this up for you.
+
+**Option C, MSYS2 (how the firmware was actually built):** in an MSYS2 UCRT64 shell, install the ARM toolchain,
+Ninja, picotool and a native compiler (the SDK uses it to build `pioasm`):
+
+```
+pacman -S mingw-w64-ucrt-x86_64-arm-none-eabi-toolchain mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-picotool mingw-w64-ucrt-x86_64-gcc
+```
+
+Then put `C:\msys64\ucrt64\bin` first on the PATH and run the two Option B commands. Make sure
+`arm-none-eabi-binutils` is **2.47-2 or newer**: 2.47-1 has a Windows bug that stops every Pico program linking, with
+"linker script file ... appears multiple times".
 
 **Flashing:**
 - **First time:** hold the **BOOT** button on the board, plug in USB-C (or hold BOOT and tap **RESET**), then
@@ -379,7 +387,7 @@ this. Harmonic mode helps there too.
 - **Class-D interference into the guitar signal.** Mitigations: ferrite beads and caps at the amp output, the
   shielded twisted coil cable, and the coil's own inductance. If you hear a whine, re-route the coil cable away from
   the jack wiring first.
-- **Untested firmware build.** See section 2. The DSP and PIO logic are model-tested; the C glue code has not been
-  compiled.
+- **Firmware not yet run on hardware.** It compiles cleanly, and the DSP and PIO logic are model-tested, but no
+  board has run it yet. Expect to adjust the DSP defaults on the guitar (section 6).
 - **Low battery.** Below 6.0 V the drive switches off (it comes back at 6.3 V), so a dying battery cannot brown out
   the board while sustaining. Below 7.0 V the LED blinks.

@@ -10,7 +10,7 @@ endif ()
 
 set(PICO_SDK_PATH "${PICO_SDK_PATH}" CACHE PATH "Path to the Raspberry Pi Pico SDK")
 set(PICO_SDK_FETCH_FROM_GIT "${PICO_SDK_FETCH_FROM_GIT}" CACHE BOOL "Download the Pico SDK from GitHub")
-set(PICO_SDK_FETCH_TAG "2.1.1" CACHE STRING "Pico SDK release to download")
+set(PICO_SDK_FETCH_TAG "2.3.1" CACHE STRING "Pico SDK release to download")
 
 if (NOT PICO_SDK_PATH)
     if (PICO_SDK_FETCH_FROM_GIT)

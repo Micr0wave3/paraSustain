@@ -1040,10 +1040,9 @@ connect + to J1 pin 1 and − to J1 pin 2 directly; do not exceed 12 V (the batt
 def sec_firmware():
     return """
 <h1><span class="n">5</span>Firmware: build, flash and tune</h1>
-<div class="warn"><p><b>Status: the firmware has never been compiled.</b> It was written on a PC without an ARM
-toolchain. Its signal processing and its I2S PIO programs pass model tests in Python
-(<span class="mono">firmware/test/</span>), but the C code has not been through a compiler. If the first build reports
-errors, expect small slips in C or in SDK function signatures.</p></div>
+<div class="warn"><p><b>Status: the firmware compiles, but has not yet run on a real board.</b> It builds with no
+warnings (Pico SDK 2.3.1, arm-none-eabi-gcc 16.1), and its signal processing and I2S PIO programs pass model tests in
+Python (<span class="mono">firmware/test/</span>). Expect to adjust the parameters on the guitar (section 5.6).</p></div>
 
 <h2>5.1 Build it</h2>
 <p><b>Easiest on Windows: the Raspberry Pi Pico extension for VS Code.</b></p>
@@ -1051,7 +1050,7 @@ errors, expect small slips in C or in SDK function signatures.</p></div>
 <li>Install VS Code, then the <b>Raspberry Pi Pico</b> extension. On first use it downloads the Pico SDK, the ARM
 compiler, CMake, Ninja, picotool and pioasm (about 1 GB).</li>
 <li>In the Pico panel choose <b>Import Project</b> and pick the <span class="mono">firmware</span> folder. Select SDK
-<b>2.1.1</b> (or a newer 2.x) and board <b>pico</b>: this board uses the Pico's flash chip and crystal.</li>
+<b>2.3.1</b> (the version it was built with) or a newer 2.x, and board <b>pico</b>: this board uses the Pico's flash chip and crystal.</li>
 <li>Run <b>Compile Project</b>. The result is <span class="mono">firmware/build/parasustain.uf2</span>.</li>
 </ol>
 <p><b>Command line</b> (with the Pico SDK and an <span class="mono">arm-none-eabi</span> toolchain already

@@ -194,5 +194,5 @@ unplugging the jack switches everything off.
   add an LC filter on the driver leads.
 - Driver-to-bridge-pickup magnetic bleed (every sustainer has this). The bridge humbucker's hum-cancelling helps;
   firmware band-limiting helps.
-- Firmware can't be compiled on this PC: no ARM toolchain is installed. It will be written carefully but is
-  untested until you build it (instructions included).
+- Firmware has not run on hardware yet. It compiles with no warnings (Pico SDK 2.3.1, arm-none-eabi-gcc 16.1), and
+  its DSP and I2S PIO logic pass Python model tests.
