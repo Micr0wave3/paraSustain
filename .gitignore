@@ -1,0 +1,14 @@
+# Firmware build output (cmake -B build ...)
+firmware/build/
+
+# Python
+__pycache__/
+*.pyc
+
+# KiCad: lock files, per-user view settings, backups and caches
+~*.lck
+*.kicad_prl
+*-backups/
+_autosave-*
+fp-info-cache
+*.bak

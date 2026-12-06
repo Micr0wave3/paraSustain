@@ -1,0 +1,71 @@
+; I2S slave programs.  The PCM1808 is the clock master: it drives SCLK (64 x fs = 3.072 MHz) and LRCK (fs = 48 kHz);
+; both state machines follow those clocks and never drive them.  Standard I2S: LRCK low = left slot, data changes on
+; SCLK falling edges, is sampled on rising edges, and the MSB comes one SCLK after each LRCK edge.  Slots are 32 bits.
+;
+; Each program handles exactly one 32-bit word per frame, so a word dropped while a core is paused (flash write) can
+; never swap channels.  At the frame boundary each checks that LRCK is still high before its falling edge and low
+; after it; anything else means it slipped bits, and it resynchronises on the next LRCK falling edge.
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Receiver: keeps the right slot (PCM1808 VINR = bridge pickup), MSB first, autopush at 32 bits.
+; IN pin 0 = SDOUT, IN pin 1 = SCLK, IN pin 2 = LRCK; JMP pin = LRCK.  19 instructions (PIO0).
+.program i2s_rx_slave
+public entry:
+    mov isr, null           ; drop a half-shifted word
+    wait 1 pin 2
+    wait 0 pin 2            ; LRCK falls (on an SCLK falling edge): a frame starts
+    wait 1 pin 1            ; one-bit I2S delay: this rising edge still belongs to the previous frame
+.wrap_target
+    set x, 31
+lbits:                       ; left slot (aux input, unused in v1): clock through it
+    wait 0 pin 1
+    wait 1 pin 1
+    jmp x-- lbits
+    set x, 30
+rbits:
+    wait 0 pin 1
+    wait 1 pin 1
+    in pins, 1              ; SDOUT, just after the rising edge
+    jmp x-- rbits
+    jmp pin last            ; LRCK must still be high here ...
+    jmp entry
+last:
+    wait 0 pin 1
+    wait 1 pin 1
+    in pins, 1              ; 32nd bit: the word is pushed
+    jmp pin entry           ; ... and low here (it fell on the last falling edge)
+.wrap
+
+; ---------------------------------------------------------------------------------------------------------------------
+; Transmitter: sends each word in both slots (the MAX98357A plays the left one), MSB first; silence if the FIFO is
+; empty.  IN pin 0 = SCLK, IN pin 1 = LRCK; JMP pin = LRCK; OUT pin 0 = DIN; no autopull.  23 instructions (PIO1).
+.program i2s_tx_slave
+public entry:
+    wait 1 pin 1
+    wait 0 pin 1            ; LRCK falls (on an SCLK falling edge): a frame starts
+    wait 1 pin 0            ; one-bit I2S delay: the amp samples the previous frame's last bit here
+.wrap_target
+    mov x, null
+    pull noblock            ; next word, or x = 0 (silence) if the core fell behind
+    mov y, osr
+    set x, 31
+lbits:
+    wait 0 pin 0            ; change DIN on the falling edge ...
+    out pins, 1
+    wait 1 pin 0            ; ... the amp samples it on the rising edge
+    jmp x-- lbits
+    mov osr, y              ; the same word again for the right slot
+    set x, 30
+rbits:
+    wait 0 pin 0
+    out pins, 1
+    wait 1 pin 0
+    jmp x-- rbits
+    jmp pin last            ; LRCK must still be high here ...
+    jmp entry
+last:
+    wait 0 pin 0
+    out pins, 1
+    wait 1 pin 0
+    jmp pin entry           ; ... and low here
+.wrap
